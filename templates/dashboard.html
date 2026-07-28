@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Smart Travel{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+    <!-- Welcome Banner -->
+    <div
+        class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-8 text-white mb-8 overflow-hidden relative">
+        <div class="relative z-10">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2">Welcome back, {{ session['user_name'] }}!</h1>
+            <p class="text-indigo-100 mb-6">Ready for your next adventure? Let's plan something amazing.</p>
+            <a href="/trips" class="btn-primary inline-flex items-center px-6 py-3 rounded-full text-white font-medium">
+                Plan New Trip <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+        </div>
+        <div class="absolute top-0 right-0 h-full w-1/3">
+            <img src="https://cdn-icons-png.flaticon.com/512/2065/2065061.png" alt="Travel"
+                class="h-full w-full object-contain opacity-20 floating">
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="card p-6 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-16 h-16 bg-indigo-100 rounded-bl-full"></div>
+            <div class="relative z-10">
+                <p class="text-gray-500 mb-1">Upcoming Trips</p>
+                <h3 class="text-2xl font-bold mb-2">3</h3>
+                <a href="/trips" class="text-indigo-600 font-medium inline-flex items-center">
+                    View All <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                </a>
+            </div>
+        </div>
+        <div class="card p-6 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-16 h-16 bg-green-100 rounded-bl-full"></div>
+            <div class="relative z-10">
+                <p class="text-gray-500 mb-1">Active Bookings</p>
+                <h3 class="text-2xl font-bold mb-2">5</h3>
+                <a href="/booking" class="text-green-600 font-medium inline-flex items-center">
+                    Manage <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                </a>
+            </div>
+        </div>
+        <div class="card p-6 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-16 h-16 bg-amber-100 rounded-bl-full"></div>
+            <div class="relative z-10">
+                <p class="text-gray-500 mb-1">Group Trips</p>
+                <h3 class="text-2xl font-bold mb-2">2</h3>
+                <a href="/group" class="text-amber-600 font-medium inline-flex items-center">
+                    Explore <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Trips -->
+    <div class="mb-8">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-2xl font-bold">Upcoming Trips</h2>
+            <a href="/trips" class="text-indigo-600 font-medium">View All</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for trip in upcoming_trips %}
+            <div class="card overflow-hidden hover:shadow-lg transition-all duration-300">
+                <div class="h-40 bg-gradient-to-r from-blue-400 to-indigo-500 relative">
+                    <div class="absolute bottom-4 left-4">
+                        <span class="bg-white text-indigo-600 px-3 py-1 rounded-full text-xs font-semibold">{{
+                            trip[3].strftime('%b %d') }} - {{ trip[4].strftime('%b %d') }}</span>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-bold text-lg">{{ trip[1] }}</h3>
+                        <span class="bg-indigo-100 text-indigo-800 text-xs px-2 py-1 rounded">{{ trip[2] }}</span>
+                    </div>
+                    <p class="text-gray-600 text-sm mb-4">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+                    <a href="/trip/{{ trip[0] }}" class="text-indigo-600 font-medium text-sm inline-flex items-center">
+                        View Details <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="mb-8">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-2xl font-bold">Recent Bookings</h2>
+            <a href="/booking" class="text-indigo-600 font-medium">View All</a>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Type</th>
+                            <th scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Details</th>
+                            <th scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Date</th>
+                            <th scope="col"
+                                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Status</th>
+                            <th scope="col" class="relative px-6 py-3"><span class="sr-only">Action</span></th>
+                        </tr>
+                    </thead>
+                    <!-- In the Recent Bookings table section -->
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for booking in bookings %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    {% if booking[1] == 'Flight' %}
+                                    <i class="fas fa-plane text-indigo-500 mr-2"></i>
+                                    {% elif booking[1] == 'Hotel' %}
+                                    <i class="fas fa-hotel text-green-500 mr-2"></i>
+                                    {% else %}
+                                    <i class="fas fa-taxi text-amber-500 mr-2"></i>
+                                    {% endif %}
+                                    <span class="capitalize">{{ booking[1] }}</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ booking[2] }}</td>
+                            <!-- Changed from details to name -->
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ booking[3].strftime('%b %d,
+                                %Y') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span
+                                    class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Confirmed</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <a href="#" class="text-indigo-600 hover:text-indigo-900">View</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Travel Inspiration -->
+    <div>
+        <h2 class="text-2xl font-bold mb-6">Travel Inspiration</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="card overflow-hidden group">
+                <div class="h-48 bg-gradient-to-br from-blue-400 to-indigo-600 relative overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1503917988258-f87a78e3c995" alt="Goa"
+                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4">
+                        <h3 class="text-white font-bold text-lg">Goa Beaches</h3>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <p class="text-gray-600 text-sm mb-3">Explore the beautiful beaches of Goa with your friends and
+                        family.</p>
+                    <button class="text-indigo-600 text-sm font-medium">Explore Packages</button>
+                </div>
+            </div>
+            <div class="card overflow-hidden group">
+                <div class="h-48 bg-gradient-to-br from-amber-400 to-orange-600 relative overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1523482580672-f109ba8cb9be" alt="Himalayas"
+                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4">
+                        <h3 class="text-white font-bold text-lg">Himalayan Trek</h3>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <p class="text-gray-600 text-sm mb-3">Experience the majestic Himalayas with thrilling trekking
+                        adventures.</p>
+                    <button class="text-indigo-600 text-sm font-medium">Explore Packages</button>
+                </div>
+            </div>
+            <div class="card overflow-hidden group">
+                <div class="h-48 bg-gradient-to-br from-emerald-400 to-teal-600 relative overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1582977312218-d75e2254b805" alt="Kerala"
+                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4">
+                        <h3 class="text-white font-bold text-lg">Kerala Backwaters</h3>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <p class="text-gray-600 text-sm mb-3">Relax in the serene backwaters of Kerala with houseboat stays.
+                    </p>
+                    <button class="text-indigo-600 text-sm font-medium">Explore Packages</button>
+                </div>
+            </div>
+            <div class="card overflow-hidden group">
+                <div class="h-48 bg-gradient-to-br from-purple-400 to-pink-600 relative overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1587474260584-136574528ed5" alt="Rajasthan"
+                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-4">
+                        <h3 class="text-white font-bold text-lg">Rajasthan Heritage</h3>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <p class="text-gray-600 text-sm mb-3">Discover the royal heritage and culture of Rajasthan.</p>
+                    <button class="text-indigo-600 text-sm font-medium">Explore Packages</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

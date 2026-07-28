@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% block title %}Reviews - Smart Travel{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Trip Reviews</h1>
+            <p class="mt-2 text-sm text-gray-600">Share your experiences about trips you've completed</p>
+        </div>
+        {% if reviewable_trips %}
+        <button id="newReviewBtn" class="btn-primary px-6 py-3 rounded-full text-white font-medium flex items-center">
+            <i class="fas fa-plus mr-2"></i> Write Review
+        </button>
+        {% endif %}
+    </div>
+
+    <!-- Reviews Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {% if user_reviews %}
+            {% for review in user_reviews %}
+            <div class="card p-6 hover:shadow-lg">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-semibold">
+                            {{ session['user_name'][0]|upper }}
+                        </div>
+                    </div>
+                    <div class="ml-4 flex-grow">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-gray-900">{{ session['user_name'] }}</h4>
+                            <span class="text-xs text-gray-500">{{ review[2].strftime('%b %d, %Y') }}</span>
+                        </div>
+                        <div class="flex items-center mt-1">
+                            <div class="flex">
+                                {% for i in range(1, 6) %}
+                                <i class="fas fa-star text-{% if i <= review[0] %}yellow-400{% else %}gray-300{% endif %} text-sm"></i>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <h5 class="mt-2 font-medium text-gray-900">{{ review[3] }} - {{ review[4] }}</h5>
+                        <p class="mt-2 text-sm text-gray-600">{{ review[1] }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-span-2 text-center py-12">
+                <i class="fas fa-comment-alt text-4xl text-gray-300 mb-4"></i>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">No reviews yet</h3>
+                <p class="text-gray-500">Your trip reviews will appear here once you submit them.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- New Review Modal -->
+    <div id="reviewModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl animate-modal-in">
+            <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-gray-900">Review a Trip</h3>
+                <button id="closeReviewModal" class="text-gray-400 hover:text-gray-500">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <form method="POST" action="/reviews">
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Select Trip</label>
+                            <select name="trip_id" class="w-full border border-gray-300 rounded-md px-4 py-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                                <option value="">-- Choose a trip --</option>
+                                {% for trip in reviewable_trips %}
+                                <option value="{{ trip[0] }}">{{ trip[1] }} - {{ trip[2] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Rating</label>
+                            <div class="flex space-x-1" id="ratingStars">
+                                {% for i in range(1, 6) %}
+                                <i class="far fa-star text-2xl text-gray-300 cursor-pointer hover:text-yellow-400" data-rating="{{ i }}"></i>
+                                {% endfor %}
+                            </div>
+                            <input type="hidden" name="rating" id="ratingValue" value="0" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Review</label>
+                            <textarea name="comment" rows="4" class="w-full border border-gray-300 rounded-md px-4 py-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Share your experience about this trip..."></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-end space-x-3">
+                        <button type="button" id="cancelReview" class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn-primary px-6 py-2 rounded-md text-sm font-medium text-white">
+                            Submit Review
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Review Modal handling
+        const reviewModal = document.getElementById('reviewModal');
+        const openReviewBtn = document.getElementById('newReviewBtn');
+        const closeReviewBtn = document.getElementById('closeReviewModal');
+        const cancelReviewBtn = document.getElementById('cancelReview');
+
+        if (openReviewBtn) {
+            openReviewBtn.addEventListener('click', () => {
+                reviewModal.classList.remove('hidden');
+                gsap.from('.animate-modal-in', {
+                    duration: 0.3,
+                    y: 20,
+                    opacity: 0,
+                    ease: "power2.out"
+                });
+            });
+        }
+
+        [closeReviewBtn, cancelReviewBtn].forEach(btn => {
+            btn.addEventListener('click', () => {
+                gsap.to('.animate-modal-in', {
+                    duration: 0.3,
+                    y: 20,
+                    opacity: 0,
+                    ease: "power2.out",
+                    onComplete: () => reviewModal.classList.add('hidden')
+                });
+            });
+        });
+
+        // Rating stars interaction
+        const stars = document.querySelectorAll('#ratingStars i');
+        const ratingValue = document.getElementById('ratingValue');
+        
+        stars.forEach(star => {
+            star.addEventListener('click', () => {
+                const rating = parseInt(star.getAttribute('data-rating'));
+                ratingValue.value = rating;
+                
+                stars.forEach((s, index) => {
+                    if (index < rating) {
+                        s.classList.remove('far');
+                        s.classList.add('fas', 'text-yellow-400');
+                    } else {
+                        s.classList.remove('fas', 'text-yellow-400');
+                        s.classList.add('far', 'text-gray-300');
+                    }
+                });
+            });
+            
+            star.addEventListener('mouseover', () => {
+                const hoverRating = parseInt(star.getAttribute('data-rating'));
+                
+                stars.forEach((s, index) => {
+                    if (index < hoverRating) {
+                        s.classList.add('text-yellow-300');
+                    }
+                });
+            });
+            
+            star.addEventListener('mouseout', () => {
+                stars.forEach(s => {
+                    s.classList.remove('text-yellow-300');
+                });
+                
+                // Restore selected rating
+                const currentRating = parseInt(ratingValue.value);
+                if (currentRating > 0) {
+                    stars.forEach((s, index) => {
+                        if (index < currentRating) {
+                            s.classList.add('text-yellow-400');
+                        }
+                    });
+                }
+            });
+        });
+
+        // Animate review cards
+        gsap.from(".card", {
+            duration: 0.6,
+            y: 30,
+            opacity: 0,
+            stagger: 0.1,
+            ease: "back.out(1.7)",
+            delay: 0.2
+        });
+
+        // Add hover effect to review cards
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                gsap.to(card, {
+                    y: -5,
+                    duration: 0.3,
+                    ease: "power2.out"
+                });
+            });
+            card.addEventListener('mouseleave', () => {
+                gsap.to(card, {
+                    y: 0,
+                    duration: 0.3,
+                    ease: "power2.out"
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}

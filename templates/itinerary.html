@@ -1,0 +1,345 @@
+{% extends 'base.html' %}
+{% block title %}{{ trip.name }} - Trip Details{% endblock %}
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-6xl">
+    <!-- Trip Header -->
+    <div class="bg-white rounded-xl shadow-md overflow-hidden mb-6">
+        <div class="bg-gradient-to-r from-indigo-500 to-purple-600 h-32"></div>
+        <div class="p-6 -mt-16">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900">{{ trip.name }}</h2>
+                    <p class="text-gray-600 mt-1">
+                        <i class="fas fa-map-marker-alt text-indigo-500 mr-1"></i> {{ trip.destination }}
+                    </p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-sm font-semibold {% if trip.start_date and trip.start_date > now.date() %}bg-green-100 text-green-700{% else %}bg-gray-100 text-gray-700{% endif %}">
+                    {% if trip.start_date and trip.start_date > now.date() %}Upcoming{% else %}Active{% endif %}
+                </span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+                <div class="bg-gray-50 p-3 rounded-lg">
+                    <p class="text-xs text-gray-500">Start Date</p>
+                    <p class="font-semibold">{{ trip.start_date.strftime('%d %b %Y') if trip.start_date else 'Not set' }}</p>
+                </div>
+                <div class="bg-gray-50 p-3 rounded-lg">
+                    <p class="text-xs text-gray-500">End Date</p>
+                    <p class="font-semibold">{{ trip.end_date.strftime('%d %b %Y') if trip.end_date else 'Not set' }}</p>
+                </div>
+                <div class="bg-gray-50 p-3 rounded-lg">
+                    <p class="text-xs text-gray-500">Budget</p>
+                    <p class="font-semibold">₹{{ "%.2f"|format(trip.budget|float) if trip.budget else 'Not set' }}</p>
+                </div>
+                <div class="bg-gray-50 p-3 rounded-lg">
+                    <p class="text-xs text-gray-500">Total Expenses</p>
+                    <p class="font-semibold text-indigo-600">₹{{ "%.2f"|format(trip.total_expenses|float) if trip.total_expenses else '0.00' }}</p>
+                </div>
+            </div>
+            
+            {% if trip.description %}
+            <div class="mt-4 pt-3 border-t border-gray-100">
+                <p class="text-sm text-gray-600">{{ trip.description }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="border-b border-gray-200 mb-6">
+        <nav class="-mb-px flex space-x-8">
+            <a href="#" class="border-indigo-500 text-indigo-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                <i class="fas fa-calendar-day mr-2"></i> Itinerary
+            </a>
+            <a href="#expenses-section" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                <i class="fas fa-money-bill-wave mr-2"></i> Expenses
+            </a>
+            <a href="#members-section" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                <i class="fas fa-users mr-2"></i> Members
+            </a>
+            <a href="#settlements-section" class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                <i class="fas fa-calculator mr-2"></i> Settlements
+            </a>
+        </nav>
+    </div>
+
+    <!-- Itinerary Section -->
+    <div id="itinerary-section" class="mb-8">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-semibold text-gray-900">
+                <i class="fas fa-list-check text-indigo-500 mr-2"></i> Trip Itinerary
+            </h3>
+            <button id="addActivityBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center">
+                <i class="fas fa-plus mr-2"></i> Add Activity
+            </button>
+        </div>
+
+        <!-- Activity List -->
+        <div id="activitiesList" class="space-y-3">
+            {% if activities and activities|length > 0 %}
+                {% for activity in activities %}
+                <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4 hover:shadow-md transition-shadow">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center mr-3">
+                                    <i class="fas fa-{{ activity.icon or 'calendar-day' }} text-indigo-600"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">{{ activity.title }}</h4>
+                                    <p class="text-sm text-gray-500">{{ activity.description or 'No description' }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm text-gray-500">
+                                <i class="far fa-clock mr-1"></i> {{ activity.time or 'Any time' }}
+                            </p>
+                            {% if activity.date %}
+                            <p class="text-xs text-gray-400">{{ activity.date.strftime('%d %b %Y') }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="bg-gray-50 rounded-lg border-2 border-dashed border-gray-200 p-12 text-center">
+                    <div class="w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-calendar-alt text-3xl text-indigo-600"></i>
+                    </div>
+                    <h4 class="text-lg font-medium text-gray-900 mb-2">No itinerary items yet</h4>
+                    <p class="text-gray-500 mb-4">Add your first activity to start planning your trip</p>
+                    <button id="emptyStateAddBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+                        <i class="fas fa-plus mr-2"></i> Add Activity
+                    </button>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Add Activity Modal -->
+    <div id="activityModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 transform transition-all">
+            <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-gray-900">
+                    <i class="fas fa-plus-circle text-indigo-600 mr-2"></i>
+                    Add Activity
+                </h3>
+                <button id="closeModal" class="text-gray-400 hover:text-gray-500 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <form id="activityForm" method="POST" action="{{ url_for('add_activity', trip_id=trip.trip_id) }}">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Activity Title *</label>
+                            <input type="text" name="title" required
+                                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                placeholder="e.g., Visit Eiffel Tower">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                            <input type="date" name="date"
+                                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Time</label>
+                            <input type="time" name="time"
+                                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                            <textarea name="description" rows="3"
+                                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                placeholder="Add details about this activity..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Cost (₹)</label>
+                            <input type="number" name="cost" step="0.01" min="0"
+                                class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                placeholder="0.00">
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-end space-x-3">
+                        <button type="button" id="cancelActivity"
+                            class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                            class="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg text-sm font-medium text-white transition-colors">
+                            <i class="fas fa-save mr-2"></i> Save Activity
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expenses Section -->
+    <div id="expenses-section" class="mb-8">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-semibold text-gray-900">
+                <i class="fas fa-receipt text-indigo-500 mr-2"></i> Expenses
+            </h3>
+            <a href="{{ url_for('add_expense', trip_id=trip.trip_id) }}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center">
+                <i class="fas fa-plus mr-2"></i> Add Expense
+            </a>
+        </div>
+
+        {% if expenses and expenses|length > 0 %}
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Paid By</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Amount</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for expense in expenses %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ expense.date.strftime('%d %b %Y') if expense.date else 'N/A' }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-900">{{ expense.description }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ expense.paid_by_name }}</td>
+                        <td class="px-6 py-4 text-sm font-semibold text-indigo-600 text-right">₹{{ "%.2f"|format(expense.amount|float) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="bg-gray-50 rounded-lg border-2 border-dashed border-gray-200 p-8 text-center">
+            <i class="fas fa-receipt text-3xl text-gray-400 mb-2"></i>
+            <p class="text-gray-500">No expenses added yet</p>
+            <a href="{{ url_for('add_expense', trip_id=trip.trip_id) }}" class="text-indigo-600 text-sm hover:underline">Add your first expense</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Members Section -->
+    <div id="members-section" class="mb-8">
+        <h3 class="text-xl font-semibold text-gray-900 mb-4">
+            <i class="fas fa-users text-indigo-500 mr-2"></i> Trip Members
+        </h3>
+        <div class="flex flex-wrap gap-3">
+            {% for member in members %}
+            <div class="bg-white rounded-lg shadow-sm border border-gray-100 px-4 py-2 flex items-center">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-white font-semibold text-sm mr-2">
+                    {{ member.name[0]|upper }}
+                </div>
+                <span class="text-gray-700">{{ member.name }}</span>
+                {% if member.user_id == trip.user_id %}
+                <span class="ml-2 text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">Organizer</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Settlements Section -->
+    <div id="settlements-section" class="mb-8">
+        <h3 class="text-xl font-semibold text-gray-900 mb-4">
+            <i class="fas fa-calculator text-indigo-500 mr-2"></i> Expense Settlements
+        </h3>
+        {% if settlements and settlements|length > 0 %}
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <div class="p-4 space-y-2">
+                {% for settlement in settlements %}
+                <div class="flex items-center justify-between p-3 {% if settlement.type == 'pay' %}bg-red-50 rounded-lg{% else %}bg-green-50 rounded-lg{% endif %}">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 rounded-full {% if settlement.type == 'pay' %}bg-red-200 text-red-700{% else %}bg-green-200 text-green-700{% endif %} flex items-center justify-center mr-3">
+                            <i class="fas {% if settlement.type == 'pay' %}fa-arrow-up{% else %}fa-arrow-down{% endif %} text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-900">
+                                {% if settlement.type == 'pay' %}
+                                {{ settlement.from }} needs to pay {{ settlement.to }}
+                                {% else %}
+                                {{ settlement.name }} will receive
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <p class="text-lg font-bold {% if settlement.type == 'pay' %}text-red-600{% else %}text-green-600{% endif %}">
+                        ₹{{ "%.2f"|format(settlement.amount) }}
+                    </p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-green-50 rounded-lg p-6 text-center border border-green-200">
+            <i class="fas fa-check-circle text-green-500 text-3xl mb-2"></i>
+            <p class="text-green-700 font-medium">All expenses are settled!</p>
+            <p class="text-green-600 text-sm mt-1">No outstanding payments</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Activity Modal handling
+        const modal = document.getElementById('activityModal');
+        const addBtns = document.querySelectorAll('#addActivityBtn, #emptyStateAddBtn');
+        const closeBtn = document.getElementById('closeModal');
+        const cancelBtn = document.getElementById('cancelActivity');
+
+        function openModal() {
+            if (modal) {
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        addBtns.forEach(btn => {
+            if (btn) {
+                btn.addEventListener('click', openModal);
+            }
+        });
+
+        function closeModalFunc() {
+            if (modal) {
+                modal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        if (closeBtn) closeBtn.addEventListener('click', closeModalFunc);
+        if (cancelBtn) cancelBtn.addEventListener('click', closeModalFunc);
+
+        // Close modal when clicking outside
+        if (modal) {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModalFunc();
+                }
+            });
+        }
+
+        // Smooth scroll for tabs
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    e.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    });
+</script>
+
+<style>
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
+{% endblock %}

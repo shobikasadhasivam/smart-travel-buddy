@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}Lost & Found - Smart Travel{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Lost & Found</h1>
+            <p class="mt-2 text-sm text-gray-600">Report lost items or check found items from your trips</p>
+        </div>
+        <button id="newItemBtn" class="btn-primary px-6 py-3 rounded-full text-white font-medium flex items-center">
+            <i class="fas fa-plus mr-2"></i> Report Item
+        </button>
+    </div>
+
+    <!-- Lost Items Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for item in items %}
+        <div class="card overflow-hidden hover:shadow-lg">
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900">{{ item.description }}</h3>
+                        <p class="text-sm text-gray-500 mt-1">Trip: {{ item.trip_name }}</p>
+                    </div>
+                    <span class="px-2 py-1 text-xs font-semibold rounded-full 
+                        {% if item.status == 'lost' %}bg-red-100 text-red-800
+                        {% elif item.status == 'found' %}bg-green-100 text-green-800
+                        {% else %}bg-gray-100 text-gray-800{% endif %}">
+                        {{ item.status|capitalize }}
+                    </span>
+                </div>
+                {% if item.location %}
+                <div class="flex items-center text-sm text-gray-500 mb-2">
+                    <i class="fas fa-map-marker-alt mr-2 text-indigo-500"></i>
+                    <span>{{ item.location }}</span>
+                </div>
+                {% endif %}
+                {% if item.date_lost %}
+                <div class="flex items-center text-sm text-gray-500 mb-4">
+                    <i class="fas fa-calendar-alt mr-2 text-indigo-500"></i>
+                    <span>{{ item.date_lost.strftime('%b %d, %Y') if item.date_lost else 'Date not specified' }}</span>
+                </div>
+                {% endif %}
+                {% if item.additional_info %}
+                <p class="text-sm text-gray-600 mb-4">{{ item.additional_info }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="col-span-3 text-center py-12">
+            <i class="fas fa-search text-4xl text-gray-300 mb-4"></i>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No lost items reported</h3>
+            <p class="text-gray-500">Your reported lost items will appear here.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- New Item Modal -->
+    <div id="itemModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl animate-modal-in">
+            <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-xl font-bold text-gray-900">Report Lost Item</h3>
+                <button id="closeItemModal" class="text-gray-400 hover:text-gray-500">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <form method="POST" action="/lost">
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Select Trip*</label>
+                            <select name="trip_id" class="w-full border border-gray-300 rounded-md px-4 py-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                                <option value="">-- Select a trip --</option>
+                                {% for trip in trips %}
+                                <option value="{{ trip.trip_id }}">{{ trip.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Item Description*</label>
+                            <input type="text" name="description" required
+                                class="w-full border border-gray-300 rounded-md px-4 py-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                placeholder="e.g., Black backpack, iPhone 13, etc.">
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Location</label>
+                                <input type="text" name="location"
+                                    class="w-full border border-gray-300 rounded-md px-4 py-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                    placeholder="Where did you lose it?">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Date Lost</label>
+                                <input type="date" name="date_lost"
+                                    class="w-full border border-gray-300 rounded-md px-4 py-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Additional Information</label>
+                            <textarea name="additional_info" rows="3"
+                                class="w-full border border-gray-300 rounded-md px-4 py-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                placeholder="Any identifying marks, contents, etc."></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-end space-x-3">
+                        <button type="button" id="cancelItem"
+                            class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                            class="btn-primary px-6 py-2 rounded-md text-sm font-medium text-white">
+                            Report Item
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const itemModal = document.getElementById('itemModal');
+        const openItemBtn = document.getElementById('newItemBtn');
+        const closeItemBtn = document.getElementById('closeItemModal');
+        const cancelItemBtn = document.getElementById('cancelItem');
+
+        if (openItemBtn) {
+            openItemBtn.addEventListener('click', () => {
+                itemModal.classList.remove('hidden');
+                gsap.from('.animate-modal-in', {
+                    duration: 0.3,
+                    y: 20,
+                    opacity: 0,
+                    ease: "power2.out"
+                });
+            });
+        }
+
+        [closeItemBtn, cancelItemBtn].forEach(btn => {
+            if (btn) {
+                btn.addEventListener('click', () => {
+                    gsap.to('.animate-modal-in', {
+                        duration: 0.3,
+                        y: 20,
+                        opacity: 0,
+                        ease: "power2.out",
+                        onComplete: () => itemModal.classList.add('hidden')
+                    });
+                });
+            }
+        });
+
+        gsap.from(".card", {
+            duration: 0.6,
+            y: 30,
+            opacity: 0,
+            stagger: 0.1,
+            ease: "back.out(1.7)",
+            delay: 0.2
+        });
+    });
+</script>
+{% endblock %}

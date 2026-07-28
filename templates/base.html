@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Travel{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8fafc;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+        }
+        
+        .card {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-link {
+            position: relative;
+        }
+        
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: var(--primary);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover:after {
+            width: 100%;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease forwards;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .floating {
+            animation: floating 6s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <nav class="navbar sticky top-0 z-50 py-3 px-6 lg:px-16 flex justify-between items-center">
+        <a href="/" class="flex items-center space-x-2">
+            <i class="fas fa-plane-departure text-3xl text-indigo-600"></i>
+            <span class="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">SmartTravel</span>
+        </a>
+        
+        <div class="hidden lg:flex items-center space-x-8">
+            <a href="/dashboard" class="nav-link text-gray-700 font-medium">Dashboard</a>
+            <a href="/trips" class="nav-link text-gray-700 font-medium">My Trips</a>
+            <a href="/booking" class="nav-link text-gray-700 font-medium">Bookings</a>
+            <a href="/group" class="nav-link text-gray-700 font-medium">Groups</a>
+            <a href="/reviews" class="nav-link text-gray-700 font-medium">Reviews</a>
+            <a href="{{ url_for('lost_items') }}" class="nav-link text-gray-700 font-medium">Lost & Found</a>
+
+            <div class="relative group">
+                <button class="flex items-center space-x-1 text-gray-700 font-medium">
+                    <span>More</span>
+                    <i class="fas fa-chevron-down text-xs mt-1"></i>
+                </button>
+                <div class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 hidden group-hover:block">
+                    <a href="/itinerary" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Itinerary</a>
+                    <a href="/expenses" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Expenses</a>
+                    {% if session.get('user_id') == 1 %}
+                    <a href="/admin" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Admin</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex items-center space-x-4">
+            {% if 'user_id' in session %}
+                <div class="relative group">
+                    <button class="flex items-center space-x-2 focus:outline-none">
+                        <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-semibold">
+                            {{ session['user_name'][0]|upper }}
+                        </div>
+                        <span class="hidden lg:inline text-gray-700 font-medium">{{ session['user_name'] }}</span>
+                        <i class="fas fa-chevron-down text-xs text-gray-500 hidden lg:block"></i>
+                    </button>
+                    <div class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 hidden group-hover:block">
+                        <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                            <i class="fas fa-user-circle mr-2"></i> Profile
+                        </a>
+                        <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                            <i class="fas fa-cog mr-2"></i> Settings
+                        </a>
+                        <div class="border-t border-gray-200 my-1"></div>
+                        <a href="/logout" class="block px-4 py-2 text-red-600 hover:bg-red-50">
+                            <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <a href="/login" class="px-4 py-2 text-indigo-600 font-medium hover:text-indigo-700">Login</a>
+                <a href="/register" class="btn-primary px-6 py-2 rounded-full text-white font-medium">Sign Up</a>
+            {% endif %}
+            <button class="lg:hidden text-gray-700 focus:outline-none">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu (hidden by default) -->
+    <div class="lg:hidden hidden bg-white shadow-lg absolute top-full left-0 right-0 z-40" id="mobileMenu">
+        <div class="px-6 py-4 space-y-4">
+            <a href="/dashboard" class="block text-gray-700 font-medium">Dashboard</a>
+            <a href="/trips" class="block text-gray-700 font-medium">My Trips</a>
+            <a href="/booking" class="block text-gray-700 font-medium">Bookings</a>
+            <a href="/group" class="block text-gray-700 font-medium">Groups</a>
+            <a href="/reviews" class="block text-gray-700 font-medium">Reviews</a>
+            <div class="pt-2 border-t border-gray-200">
+                {% if 'user_id' in session %}
+                    <a href="#" class="block py-2 text-gray-700">
+                        <i class="fas fa-user-circle mr-2"></i> Profile
+                    </a>
+                    <a href="#" class="block py-2 text-gray-700">
+                        <i class="fas fa-cog mr-2"></i> Settings
+                    </a>
+                    <a href="/logout" class="block py-2 text-red-600">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                    </a>
+                {% else %}
+                    <a href="/login" class="block py-2 text-indigo-600">Login</a>
+                    <a href="/register" class="block py-2 text-indigo-600">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} p-4 mb-4 rounded-lg {% if category == 'success' %}bg-green-100 text-green-800
+                            {% elif category == 'error' or category == 'danger' %}bg-red-100 text-red-800
+                            {% else %}bg-blue-100 text-blue-800{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gradient-to-r from-indigo-700 to-purple-700 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">SmartTravel</h3>
+                    <p class="text-indigo-100">Your one-stop solution for all travel needs. Plan, book and enjoy your journey with us.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-indigo-100 hover:text-white">About Us</a></li>
+                        <li><a href="#" class="text-indigo-100 hover:text-white">Careers</a></li>
+                        <li><a href="#" class="text-indigo-100 hover:text-white">Blog</a></li>
+                        <li><a href="#" class="text-indigo-100 hover:text-white">Press</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Support</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-indigo-100 hover:text-white">Help Center</a></li>
+                        <li><a href="#" class="text-indigo-100 hover:text-white">Safety Center</a></li>
+                        <li><a href="#" class="text-indigo-100 hover:text-white">Community Guidelines</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Download App</h4>
+                    <div class="space-y-3">
+                        <a href="#" class="block">
+                            <img src="https://via.placeholder.com/150x50?text=App+Store" alt="App Store" class="h-10">
+                        </a>
+                        <a href="#" class="block">
+                            <img src="https://via.placeholder.com/150x50?text=Google+Play" alt="Google Play" class="h-10">
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-indigo-500 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p>© 2025 SmartTravel. All rights reserved.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="text-indigo-100 hover:text-white"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="text-indigo-100 hover:text-white"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="text-indigo-100 hover:text-white"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="text-indigo-100 hover:text-white"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script>
+        // GSAP animations
+        document.addEventListener('DOMContentLoaded', () => {
+            gsap.from('.navbar', { duration: 0.8, y: -50, opacity: 0, ease: 'power3.out' });
+            gsap.from('main', { duration: 0.8, opacity: 0, y: 20, delay: 0.2, ease: 'power3.out' });
+            
+            // Mobile menu toggle
+            const mobileMenuButton = document.querySelector('.lg\\:hidden');
+            const mobileMenu = document.getElementById('mobileMenu');
+            
+            if (mobileMenuButton && mobileMenu) {
+                mobileMenuButton.addEventListener('click', () => {
+                    if (mobileMenu.classList.contains('hidden')) {
+                        gsap.fromTo(mobileMenu, 
+                            { opacity: 0, y: -20 },
+                            { opacity: 1, y: 0, duration: 0.3, display: 'block' }
+                        );
+                        mobileMenu.classList.remove('hidden');
+                    } else {
+                        gsap.to(mobileMenu, { 
+                            opacity: 0, y: -20, duration: 0.3, onComplete: () => {
+                                mobileMenu.classList.add('hidden');
+                            }
+                        });
+                    }
+                });
+            }
+
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!mobileMenu.classList.contains('hidden') && 
+                    !mobileMenu.contains(e.target) && 
+                    e.target !== mobileMenuButton) {
+                    gsap.to(mobileMenu, { 
+                        opacity: 0, y: -20, duration: 0.3, onComplete: () => {
+                            mobileMenu.classList.add('hidden');
+                        }
+                    });
+                }
+            });
+
+            // Animate cards on hover
+            document.querySelectorAll('.card').forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    gsap.to(card, { scale: 1.02, duration: 0.3, ease: 'power2.out' });
+                });
+                card.addEventListener('mouseleave', () => {
+                    gsap.to(card, { scale: 1, duration: 0.3, ease: 'power2.out' });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

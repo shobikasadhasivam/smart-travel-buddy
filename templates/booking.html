@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% block title %}Bookings - Smart Travel{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Your Bookings</h1>
+            <p class="text-gray-600 mt-1">Manage all your travel bookings in one place</p>
+        </div>
+        <button id="newBookingBtn" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-6 py-3 rounded-full font-medium flex items-center shadow-lg transition-all">
+            <i class="fas fa-plus mr-2"></i> New Booking
+        </button>
+    </div>
+
+    <!-- Booking Cards Grid -->
+    {% if bookings and bookings|length > 0 %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for booking in bookings %}
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100">
+            <div class="relative">
+                {% if booking.booking_type == 'Flight' or booking.type == 'Flight' %}
+                <div class="h-48 bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+                    <i class="fas fa-plane text-white text-6xl opacity-80"></i>
+                </div>
+                {% elif booking.booking_type == 'Hotel' or booking.type == 'Hotel' %}
+                <div class="h-48 bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
+                    <i class="fas fa-hotel text-white text-6xl opacity-80"></i>
+                </div>
+                {% elif booking.booking_type == 'Activity' or booking.type == 'Activity' %}
+                <div class="h-48 bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
+                    <i class="fas fa-ticket-alt text-white text-6xl opacity-80"></i>
+                </div>
+                {% elif booking.booking_type == 'Train' or booking.type == 'Train' %}
+                <div class="h-48 bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center">
+                    <i class="fas fa-train text-white text-6xl opacity-80"></i>
+                </div>
+                {% elif booking.booking_type == 'Cab' or booking.type == 'Cab' %}
+                <div class="h-48 bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center">
+                    <i class="fas fa-taxi text-white text-6xl opacity-80"></i>
+                </div>
+                {% else %}
+                <div class="h-48 bg-gradient-to-br from-gray-500 to-gray-700 flex items-center justify-center">
+                    <i class="fas fa-ticket-alt text-white text-6xl opacity-80"></i>
+                </div>
+                {% endif %}
+                <div class="absolute top-4 right-4">
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-500 text-white shadow-md">
+                        ✓ Confirmed
+                    </span>
+                </div>
+                <div class="absolute bottom-4 left-4">
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/90 text-gray-800 backdrop-blur-sm shadow-sm">
+                        <i class="fas fa-tag mr-1"></i> {{ booking.booking_type or booking.type }}
+                    </span>
+                </div>
+            </div>
+            <div class="p-5">
+                <h3 class="font-bold text-xl text-gray-900 mb-3">{{ booking.details or booking.name }}</h3>
+                <div class="space-y-2 mb-4">
+                    <p class="text-gray-600 text-sm flex items-center">
+                        <i class="fas fa-suitcase w-5 text-indigo-500"></i>
+                        <span>Trip: <strong class="text-gray-800">{{ booking.trip_name }}</strong></span>
+                    </p>
+                    <p class="text-gray-600 text-sm flex items-center">
+                        <i class="far fa-calendar-alt w-5 text-indigo-500"></i>
+                        <span>Date: 
+                            <strong class="text-gray-800">
+                                {% if booking.date %}
+                                    {{ booking.date.strftime('%B %d, %Y') if booking.date is not string else booking.date }}
+                                {% else %}
+                                    Not specified
+                                {% endif %}
+                            </strong>
+                        </span>
+                    </p>
+                    <p class="text-gray-600 text-sm flex items-center">
+                        <i class="fas fa-credit-card w-5 text-indigo-500"></i>
+                        <span>Booking ID: <strong class="text-gray-800">#{{ booking.booking_id }}</strong></span>
+                    </p>
+                </div>
+                <div class="flex justify-between items-center pt-3 border-t border-gray-100">
+                    <div>
+                        <span class="text-xs text-gray-500">Total Amount</span>
+                        <p class="text-2xl font-bold text-indigo-600">₹{{ "%.2f"|format(booking.cost|float|default(0)) }}</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="alert('Booking Details:\nType: {{ booking.booking_type }}\nTrip: {{ booking.trip_name }}\nDate: {{ booking.date }}\nAmount: ₹{{ booking.cost }}')" 
+                                class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 hover:bg-indigo-200 transition-colors flex items-center justify-center">
+                            <i class="fas fa-eye text-sm"></i>
+                        </button>
+                        <button onclick="window.print()" 
+                                class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors flex items-center justify-center">
+                            <i class="fas fa-print text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="bg-white rounded-2xl shadow-sm border-2 border-gray-100 p-16 text-center">
+        <div class="w-28 h-28 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i class="fas fa-ticket-alt text-5xl text-indigo-600"></i>
+        </div>
+        <h3 class="text-2xl font-semibold text-gray-900 mb-3">No Bookings Yet</h3>
+        <p class="text-gray-500 text-lg mb-8">You haven't made any bookings for your trips yet.</p>
+        <button id="emptyStateBtn" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-8 py-3 rounded-full font-medium text-lg shadow-lg transition-all">
+            <i class="fas fa-plus mr-2"></i> Create Your First Booking
+        </button>
+    </div>
+    {% endif %}
+
+    <!-- New Booking Modal -->
+    <div id="bookingModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4 transform transition-all">
+            <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-2xl font-bold text-gray-900">
+                    <i class="fas fa-plus-circle text-indigo-600 mr-2"></i>
+                    Create New Booking
+                </h3>
+                <button id="closeModal" class="text-gray-400 hover:text-gray-500 transition-colors">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <form id="bookingForm" method="POST" action="{{ url_for('booking') }}">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-tag text-indigo-500 mr-1"></i> Booking Type*
+                            </label>
+                            <select name="type" required
+                                class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                <option value="">Select type</option>
+                                <option value="Hotel">🏨 Hotel</option>
+                                <option value="Flight">✈️ Flight</option>
+                                <option value="Activity">🎯 Activity</option>
+                                <option value="Train">🚆 Train</option>
+                                <option value="Cab">🚕 Cab</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-map-marked-alt text-indigo-500 mr-1"></i> Select Trip*
+                            </label>
+                            <select name="trip_id" required
+                                class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                                <option value="">Select a trip</option>
+                                {% for trip in trips %}
+                                <option value="{{ trip.trip_id }}">{{ trip.name }}</option>
+                                {% endfor %}
+                            </select>
+                            {% if not trips or trips|length == 0 %}
+                            <p class="text-xs text-red-500 mt-2">
+                                <i class="fas fa-exclamation-triangle mr-1"></i>
+                                No trips available. Please <a href="{{ url_for('create_trip') }}" class="text-indigo-600 underline">create a trip</a> first.
+                            </p>
+                            {% endif %}
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-info-circle text-indigo-500 mr-1"></i> Booking Details*
+                            </label>
+                            <input type="text" name="name" required
+                                class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                placeholder="e.g., Taj Hotel, Flight AI-202, etc.">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-calendar-day text-indigo-500 mr-1"></i> Date
+                            </label>
+                            <input type="date" name="date"
+                                class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-rupee-sign text-indigo-500 mr-1"></i> Cost (₹)
+                            </label>
+                            <input type="number" name="cost" step="0.01" min="0"
+                                class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                placeholder="0.00">
+                        </div>
+                    </div>
+                    <div class="mt-8 flex justify-end space-x-4">
+                        <button type="button" id="cancelBooking" 
+                            class="px-6 py-2 border-2 border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" 
+                            class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 px-6 py-2 rounded-lg text-sm font-medium text-white shadow-md transition-all">
+                            <i class="fas fa-save mr-2"></i> Save Booking
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Modal handling
+        const modal = document.getElementById('bookingModal');
+        const openBtn = document.getElementById('newBookingBtn');
+        const emptyStateBtn = document.getElementById('emptyStateBtn');
+        const closeBtn = document.getElementById('closeModal');
+        const cancelBtn = document.getElementById('cancelBooking');
+
+        function openModal() {
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        if (openBtn) openBtn.addEventListener('click', openModal);
+        if (emptyStateBtn) emptyStateBtn.addEventListener('click', openModal);
+
+        function closeModalFunc() {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        if (closeBtn) closeBtn.addEventListener('click', closeModalFunc);
+        if (cancelBtn) cancelBtn.addEventListener('click', closeModalFunc);
+
+        // Close modal when clicking outside
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModalFunc();
+        });
+    });
+</script>
+{% endblock %}
